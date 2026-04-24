@@ -7,6 +7,12 @@ router.use('/faculty', require('./faculty.routes'));
 router.use('/staff', require('./staff.routes'));
 router.use('/external', require('./external.routes'));
 
+// Auth routes
+router.use('/auth', require('./auth.routes'));
+
+// Admin routes
+router.use('/admin', require('./admin.routes'));
+
 // Search, stats, and history live at /api directly
 router.use('/', require('./search.routes'));
 

@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
+import authService from '../services/authService'
 
 const navItems = [
     {
@@ -68,7 +69,36 @@ const navItems = [
     },
 ]
 
+const adminItems = [
+    {
+        to: '/admin/login-history',
+        label: 'Login History',
+        icon: (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+        ),
+    },
+    {
+        to: '/admin/accounts',
+        label: 'Account Lockouts',
+        icon: (
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+        ),
+    },
+]
+
 export default function Sidebar() {
+    const navigate = useNavigate();
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+    const handleLogout = () => {
+        authService.logout();
+        navigate('/login');
+    };
+
     return (
         <aside className="w-64 bg-slate-900 h-screen flex flex-col shadow-xl flex-shrink-0 sticky top-0">
             {/* Logo */}
@@ -87,7 +117,7 @@ export default function Sidebar() {
             </div>
 
             {/* Nav */}
-            <nav className="flex-1 p-4 space-y-1">
+            <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
                 {navItems.map((item) => (
                     <NavLink
                         key={item.to}
@@ -104,11 +134,53 @@ export default function Sidebar() {
                         {item.label}
                     </NavLink>
                 ))}
+
+                {/* Admin Section */}
+                <div className="pt-4">
+                    <p className="px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Security</p>
+                    {adminItems.map((item) => (
+                        <NavLink
+                            key={item.to}
+                            to={item.to}
+                            className={({ isActive }) =>
+                                `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${isActive
+                                    ? 'bg-red-600/80 text-white shadow-lg shadow-red-900/50'
+                                    : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                                }`
+                            }
+                        >
+                            {item.icon}
+                            {item.label}
+                        </NavLink>
+                    ))}
+                </div>
             </nav>
 
-            {/* Footer */}
-            <div className="p-4 border-t border-slate-700">
-                <p className="text-slate-500 text-xs text-center">© 2026 IAM System v1.0</p>
+            {/* Footer — User + Logout */}
+            <div className="p-4 border-t border-slate-700 space-y-3">
+                {/* User info */}
+                <div className="flex items-center gap-3 px-2">
+                    <div className="w-8 h-8 rounded-lg bg-indigo-600/30 border border-indigo-500/30 flex items-center justify-center flex-shrink-0">
+                        <svg className="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                    </div>
+                    <div className="overflow-hidden">
+                        <p className="text-white text-xs font-medium truncate">{user.email || 'Unknown'}</p>
+                        <p className="text-slate-500 text-xs capitalize">{(user.role || '').replace('_', ' ')}</p>
+                    </div>
+                </div>
+
+                {/* Logout Button */}
+                <button
+                    onClick={handleLogout}
+                    className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-red-400 hover:text-white hover:bg-red-600/80 transition-all duration-200 group"
+                >
+                    <svg className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    Sign Out
+                </button>
             </div>
         </aside>
     )
